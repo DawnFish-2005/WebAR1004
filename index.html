@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content='width=device-width, height=device-height, initial-scale=1.0, minimum-scale=1.0, user-scalable=no, shrink-to-fit=yes'>
-    <title>Unity WebGL Player | WebAR</title>
+    <title>心之拼圖｜2.5D 戀愛解謎遊戲</title>
     <link rel="stylesheet" href="TemplateData/style.css">
     <style>
         html{
@@ -16,6 +16,8 @@
             min-height: -webkit-fill-available;
             width: 100vw;
             overflow: hidden;
+            font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top left, #ffd7ec 0, transparent 32%), #160f2f;
         }
         .ctaDiv {
             display: flex;
@@ -27,8 +29,122 @@
             right: 0;
             top: 0;
             bottom: 0;
-            background: #fffa;
+            background: rgba(22, 15, 47, .58);
             z-index: 99;
+            color: #fff;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, .35);
+        }
+        .ctaDiv button,
+        .ctaDiv select {
+            border: 0;
+            border-radius: 999px;
+            padding: 12px 20px;
+            color: #301631;
+            background: linear-gradient(135deg, #ff9ac8, #ffe0a8);
+            font-weight: 800;
+            box-shadow: 0 12px 28px rgba(255, 116, 175, .32);
+        }
+        .game-hud {
+            position: absolute;
+            inset: 0;
+            z-index: 12;
+            pointer-events: none;
+            display: grid;
+            grid-template-columns: minmax(280px, 440px) 1fr;
+            gap: 24px;
+            align-items: end;
+            padding: clamp(18px, 4vw, 48px);
+            color: #fff;
+            background:
+                linear-gradient(90deg, rgba(22, 15, 47, .9), rgba(22, 15, 47, .36) 48%, rgba(22, 15, 47, 0)),
+                linear-gradient(0deg, rgba(22, 15, 47, .88), rgba(22, 15, 47, 0) 52%);
+            box-sizing: border-box;
+        }
+        .game-panel {
+            pointer-events: auto;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, .24);
+            border-radius: 28px;
+            background: rgba(37, 22, 66, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .34);
+            backdrop-filter: blur(16px);
+        }
+        .game-tag {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding: 7px 12px;
+            border-radius: 999px;
+            color: #ffe1f0;
+            background: rgba(255, 116, 175, .18);
+            font-size: 13px;
+            letter-spacing: .08em;
+        }
+        .game-panel h1 {
+            margin: 14px 0 10px;
+            font-size: clamp(36px, 7vw, 72px);
+            line-height: .95;
+            letter-spacing: -.06em;
+        }
+        .game-panel p {
+            margin: 0 0 18px;
+            color: rgba(255, 255, 255, .82);
+            line-height: 1.75;
+        }
+        .puzzle-list {
+            display: grid;
+            gap: 10px;
+            margin: 0 0 20px;
+            padding: 0;
+            list-style: none;
+        }
+        .puzzle-list li {
+            padding: 10px 12px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .1);
+        }
+        .start-note {
+            margin: 0;
+            color: #ffcae1;
+            font-size: 13px;
+        }
+        .character-card {
+            position: relative;
+            justify-self: end;
+            align-self: center;
+            width: min(42vw, 420px);
+            min-height: 58vh;
+            border-radius: 36px;
+            background:
+                linear-gradient(145deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .03)),
+                url("targets/lady.png") center / cover no-repeat;
+            box-shadow: 0 38px 100px rgba(6, 3, 20, .5);
+            transform: perspective(900px) rotateY(-11deg) rotateX(3deg);
+            transform-style: preserve-3d;
+        }
+        .character-card::after {
+            content: "掃描線索卡，讓角色從畫面中浮現";
+            position: absolute;
+            left: 22px;
+            right: 22px;
+            bottom: 22px;
+            padding: 14px;
+            border-radius: 18px;
+            background: rgba(22, 15, 47, .72);
+            color: #fff;
+            font-weight: 700;
+        }
+        @media (max-width: 760px) {
+            .game-hud {
+                grid-template-columns: 1fr;
+                align-items: end;
+            }
+            .character-card {
+                display: none;
+            }
+            .game-panel {
+                padding: 20px;
+            }
         }
     </style>
 </head>
@@ -45,10 +161,24 @@
     <video id="webcam-video" muted autoplay playsinline style="width:1px;position:absolute"></video>
     <!-- <video id="webcam-video" muted autoplay playsinline style="width:100%; height:100%; object-fit:cover; position:absolute"></video> -->
     <canvas id="video-canvas" style="width:100%; height:100%; object-fit:cover; position:absolute"></canvas>
+    <section id="gameHud" class="game-hud" aria-label="2.5D 戀愛解謎遊戲介紹">
+        <div class="game-panel">
+            <span class="game-tag">2.5D LOVE PUZZLE</span>
+            <h1>心之拼圖</h1>
+            <p>在現實場景裡尋找記憶碎片，透過 AR 線索、對話選擇與視角拼圖，修復一段被打散的戀愛日記。</p>
+            <ul class="puzzle-list">
+                <li>💌 掃描角色卡觸發 2.5D 立繪與秘密告白</li>
+                <li>🧩 旋轉手機對齊透視碎片，解開下一段劇情</li>
+                <li>🌹 根據好感度分歧，解鎖甜蜜或苦澀結局</li>
+            </ul>
+            <p class="start-note">允許相機權限後，即可開始尋找第一個心動線索。</p>
+        </div>
+        <div class="character-card" aria-hidden="true"></div>
+    </section>
     <div id="startARDiv" class="ctaDiv">
         <select id="chooseCamSel" style="display: none;" onchange="SelectCam()"></select>
-        <p style="text-align: center; width:60vw;">This augmented reality experience requires access to your device's camera</p>
-        <button id="startARButton" onclick="StartAR()" style="display:none">ALLOW ACCESS</button>
+        <p style="text-align: center; width:60vw;">這款 2.5D 戀愛解謎體驗需要存取裝置相機，才能掃描線索卡與解鎖角色事件。</p>
+        <button id="startARButton" onclick="StartAR()" style="display:none">開始心動解謎</button>
     </div>
     <div id="screenshotDiv" style="display: none;" class="ctaDiv">
         <div style="position:relative; background-color:white; padding:10px; box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.3), 0 6px 20px 0 rgba(0, 0, 0, 0.25);">
@@ -76,7 +206,6 @@
                 <div id="unity-progress-bar-full"></div>
             </div>
         </div>
-        <canvas id="video-canvas"></canvas>
     </div>
     <script src="arcamera.js" type="text/javascript"></script>
     <script src="itracker.js" type="text/javascript"></script>
@@ -91,7 +220,7 @@
                     await window.iTracker.initialize();
                     console.log("ImageTracker initialized!");
                 }
-                catch{
+                catch(error){
                     console.error("Failed to initialize ImageTracker. Are you missing opencv.js? " + error);
                     ShowError("Failed to initialize the experience.");
                     return;
@@ -110,6 +239,7 @@
                 canvas.style.height = window.innerHeight + "px";
                 
                 document.getElementById("startARDiv").style.display = "none";
+                document.getElementById("gameHud").style.display = "none";
                 createUnityInstance(document.querySelector("#unity-canvas"), {
                     dataUrl: "Build/1025.data",
                     frameworkUrl: "Build/1025.framework.js",
